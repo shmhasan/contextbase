@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String            @id @default(uuid())
+  email            String            @unique
+  passwordHash     String
+  name             String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  workspaces       Workspace[]       @relation("WorkspaceCreator")
+  workspaceMembers WorkspaceMember[]
+  projectMembers   ProjectMember[]
+  shares           ShareLink[]       @relation("UserShares")
+}
+
+model Workspace {
+  id        String            @id @default(uuid())
+  name      String
+  creatorId String
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  creator   User              @relation("WorkspaceCreator", fields: [creatorId], references: [id])
+  members   WorkspaceMember[]
+  projects  Project[]
+}
+
+enum WorkspaceRole {
+  ADMIN
+  MEMBER
+}
+
+model WorkspaceMember {
+  userId      String
+  workspaceId String
+  role        WorkspaceRole @default(MEMBER)
+  createdAt   DateTime      @default(now())
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, workspaceId])
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+model Project {
+  id          String          @id @default(uuid())
+  name        String
+  workspaceId String
+  status      ProjectStatus   @default(ACTIVE)
+  deletedAt   DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  documents   Document[]
+  members     ProjectMember[]
+  shares      ShareLink[]
+}
+
+model ProjectMember {
+  userId    String
+  projectId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([userId, projectId])
+}
+
+model Document {
+  id        String   @id @default(uuid())
+  title     String
+  content   String   @db.Text
+  projectId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  shares    ShareLink[]
+}
+
+enum ShareEntityType {
+  PROJECT
+  DOCUMENT
+}
+
+model ShareLink {
+  id           String          @id @default(uuid())
+  entityType   ShareEntityType
+  projectId    String?
+  documentId   String?
+  creatorId    String
+  views        Int             @default(0)
+  isActive     Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  project      Project?        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  document     Document?       @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  creator      User            @relation("UserShares", fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([documentId])
+  @@index([creatorId])
+}

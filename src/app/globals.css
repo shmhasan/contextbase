@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: #10b981;
+  --color-primary-foreground: #ffffff;
+}
+
+@layer base {
+  :root {
+    --background: #ffffff;
+    --foreground: #1c1917;
+  }
+  .dark {
+    --background: #0d1117;
+    --foreground: #c9d1d9;
+  }
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Custom GitHub-like Markdown Overrides built on top of markdown-body */
+@layer components {
+  .markdown-body {
+    background-color: transparent !important;
+    color: inherit !important;
+    font-family: inherit !important;
+  }
+  
+  .markdown-body a {
+    color: #0969da;
+    text-decoration: none;
+  }
+  
+  .markdown-body a:hover {
+    text-decoration: underline;
+  }
+  
+  /* Dark Mode Adjustments via Variables */
+  .dark .markdown-body {
+    --color-canvas-default: transparent !important;
+    --color-fg-default: #c9d1d9 !important;
+    --color-fg-muted: #8b949e !important;
+    --color-fg-subtle: #6e7681 !important;
+    --color-canvas-subtle: #161b22 !important;
+    --color-border-default: #30363d !important;
+    --color-border-muted: #21262d !important;
+    --color-neutral-muted: rgba(110, 118, 129, 0.4) !important;
+    --color-accent-fg: #58a6ff !important;
+    --color-accent-emphasis: #1f6feb !important;
+    --color-attention-subtle: rgba(187, 128, 9, 0.15) !important;
+    --color-danger-fg: #f85149 !important;
+    color: var(--color-fg-default) !important;
+  }
+  
+  /* Light Mode Base Variable Overrides */
+  html:not(.dark) .markdown-body {
+    --color-canvas-default: transparent !important;
+    --color-fg-default: #1F2328 !important;
+    --color-fg-muted: #656d76 !important;
+    --color-fg-subtle: #6e7781 !important;
+    --color-canvas-subtle: #f6f8fa !important;
+    --color-border-default: #d0d7de !important;
+    --color-border-muted: hsla(210,18%,87%,1) !important;
+    --color-neutral-muted: rgba(175, 184, 193, 0.2) !important;
+    --color-accent-fg: #0969da !important;
+    --color-accent-emphasis: #0969da !important;
+    --color-attention-subtle: #fff8c5 !important;
+    --color-danger-fg: #d1242f !important;
+    color: var(--color-fg-default) !important;
+  }
+}

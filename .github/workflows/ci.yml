@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Use Node.js 22.x
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22.x
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Generate Prisma Types
+      run: npx prisma generate
+      
+    - name: Build Next.js
+      run: npm run build
+      env:
+        # Mocking for CI validation ONLY
+        NEXTAUTH_SECRET: 'ci_mock_secret_string_for_build'
+        DATABASE_URL: 'postgresql://[USER]:[PASSWORD]@localhost:5432/gruntfile?schema=public'
